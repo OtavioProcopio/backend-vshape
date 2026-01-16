@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -49,6 +50,9 @@ class UserServiceTest {
 
     @Mock
     private UserBodyRecordRepository userBodyRecordRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private UserService userService;
@@ -90,6 +94,7 @@ class UserServiceTest {
         when(userRepository.save(any(User.class))).thenReturn(user);
         when(userProfileRepository.save(any(UserProfile.class))).thenReturn(userProfile);
         when(userPreferencesRepository.save(any(UserPreferences.class))).thenReturn(new UserPreferences(user));
+        when(passwordEncoder.encode(dto.password())).thenReturn("encodedPassword");
 
         // When
         UserResponseDTO result = userService.createUser(dto);

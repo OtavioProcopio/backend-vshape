@@ -67,10 +67,6 @@ public class SubscriptionController {
     public ResponseEntity<SubscriptionResponseDTO> getCurrentSubscription(
             @AuthenticationPrincipal AuthenticatedUser currentUser) {
         SubscriptionResponseDTO subscription = subscriptionService.getCurrentSubscription(userId(currentUser));
-        // Se não houver subscription, retornar 200 com body vazio ao invés de 404
-        if (subscription == null) {
-            return ResponseEntity.ok().build();
-        }
         return ResponseEntity.ok(subscription);
     }
 

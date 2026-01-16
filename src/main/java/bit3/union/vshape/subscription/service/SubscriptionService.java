@@ -87,12 +87,13 @@ public class SubscriptionService {
      * Retorna a assinatura atual (mais recente) do usuário.
      *
      * @param userId ID do usuário
-     * @return DTO da assinatura ou null se não houver
+     * @return DTO da assinatura
+     * @throws SubscriptionNotFoundException se não houver assinatura
      */
     public SubscriptionResponseDTO getCurrentSubscription(UUID userId) {
         return subscriptionRepository.findLatestByUsuarioId(userId)
             .map(SubscriptionMapper::toResponseDTO)
-            .orElse(null);
+            .orElseThrow(() -> new SubscriptionNotFoundException("Nenhuma assinatura encontrada para o usuário"));
     }
 
     /**
