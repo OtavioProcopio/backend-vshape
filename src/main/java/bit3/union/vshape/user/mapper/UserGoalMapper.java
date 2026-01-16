@@ -24,7 +24,7 @@ public class UserGoalMapper {
             goal.getTipo(),
             goal.getDescricao(),
             goal.getAtivo(),
-            goal.getCreatedAt()
+            goal.getCriadoEm()
         );
     }
 }

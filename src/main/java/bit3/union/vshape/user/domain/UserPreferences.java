@@ -1,11 +1,24 @@
 package bit3.union.vshape.user.domain;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalTime;
 import java.util.UUID;
 
+/**
+ * Entidade que representa as preferências do usuário.
+ * Armazena configurações de notificações e horários.
+ */
 @Entity
 @Table(name = "user_preferences")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserPreferences {
 
     @Id
@@ -14,7 +27,7 @@ public class UserPreferences {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
+    private User usuario;
 
     @Column(nullable = false)
     private Boolean notificacoesAtivas = false;
@@ -22,44 +35,11 @@ public class UserPreferences {
     @Column
     private LocalTime horarioTreino;
 
-    public UserPreferences() {
-    }
-
-    public UserPreferences(User user) {
-        this.user = user;
+    /**
+     * Construtor para criação de novas preferências.
+     */
+    public UserPreferences(User usuario) {
+        this.usuario = usuario;
         this.notificacoesAtivas = false;
-    }
-
-    // Getters and Setters
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public Boolean getNotificacoesAtivas() {
-        return notificacoesAtivas;
-    }
-
-    public void setNotificacoesAtivas(Boolean notificacoesAtivas) {
-        this.notificacoesAtivas = notificacoesAtivas;
-    }
-
-    public LocalTime getHorarioTreino() {
-        return horarioTreino;
-    }
-
-    public void setHorarioTreino(LocalTime horarioTreino) {
-        this.horarioTreino = horarioTreino;
     }
 }

@@ -1,12 +1,25 @@
 package bit3.union.vshape.user.domain;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * Entidade que representa um registro corporal do usuário.
+ * Armazena peso e medidas corporais para acompanhamento de evolução.
+ */
 @Entity
 @Table(name = "user_body_records")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserBodyRecord {
 
     @Id
@@ -15,7 +28,7 @@ public class UserBodyRecord {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User usuario;
 
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal pesoKg;
@@ -43,84 +56,11 @@ public class UserBodyRecord {
         dataRegistro = LocalDateTime.now();
     }
 
-    public UserBodyRecord() {
-    }
-
-    public UserBodyRecord(User user, BigDecimal pesoKg) {
-        this.user = user;
+    /**
+     * Construtor para criação de novo registro corporal.
+     */
+    public UserBodyRecord(User usuario, BigDecimal pesoKg) {
+        this.usuario = usuario;
         this.pesoKg = pesoKg;
-    }
-
-    // Getters and Setters
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public BigDecimal getPesoKg() {
-        return pesoKg;
-    }
-
-    public void setPesoKg(BigDecimal pesoKg) {
-        this.pesoKg = pesoKg;
-    }
-
-    public BigDecimal getCinturaCm() {
-        return cinturaCm;
-    }
-
-    public void setCinturaCm(BigDecimal cinturaCm) {
-        this.cinturaCm = cinturaCm;
-    }
-
-    public BigDecimal getQuadrilCm() {
-        return quadrilCm;
-    }
-
-    public void setQuadrilCm(BigDecimal quadrilCm) {
-        this.quadrilCm = quadrilCm;
-    }
-
-    public BigDecimal getPeitoCm() {
-        return peitoCm;
-    }
-
-    public void setPeitoCm(BigDecimal peitoCm) {
-        this.peitoCm = peitoCm;
-    }
-
-    public BigDecimal getBracoCm() {
-        return bracoCm;
-    }
-
-    public void setBracoCm(BigDecimal bracoCm) {
-        this.bracoCm = bracoCm;
-    }
-
-    public BigDecimal getPernaCm() {
-        return pernaCm;
-    }
-
-    public void setPernaCm(BigDecimal pernaCm) {
-        this.pernaCm = pernaCm;
-    }
-
-    public LocalDateTime getDataRegistro() {
-        return dataRegistro;
-    }
-
-    public void setDataRegistro(LocalDateTime dataRegistro) {
-        this.dataRegistro = dataRegistro;
     }
 }

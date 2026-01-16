@@ -2,11 +2,24 @@ package bit3.union.vshape.user.domain;
 
 import bit3.union.vshape.shared.enums.UserGoalType;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * Entidade que representa um objetivo do usuário.
+ * Apenas um objetivo pode estar ativo por vez.
+ */
 @Entity
 @Table(name = "user_goals")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserGoal {
 
     @Id
@@ -15,7 +28,7 @@ public class UserGoal {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User usuario;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -28,69 +41,20 @@ public class UserGoal {
     private Boolean ativo = false;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private LocalDateTime criadoEm;
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        criadoEm = LocalDateTime.now();
     }
 
-    public UserGoal() {
-    }
-
-    public UserGoal(User user, UserGoalType tipo, String descricao) {
-        this.user = user;
+    /**
+     * Construtor para criação de novo objetivo.
+     */
+    public UserGoal(User usuario, UserGoalType tipo, String descricao) {
+        this.usuario = usuario;
         this.tipo = tipo;
         this.descricao = descricao;
         this.ativo = false;
-    }
-
-    // Getters and Setters
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public UserGoalType getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(UserGoalType tipo) {
-        this.tipo = tipo;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public Boolean getAtivo() {
-        return ativo;
-    }
-
-    public void setAtivo(Boolean ativo) {
-        this.ativo = ativo;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

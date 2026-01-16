@@ -12,8 +12,8 @@ import java.util.UUID;
 @Repository
 public interface UserBodyRecordRepository extends JpaRepository<UserBodyRecord, UUID> {
     
-    List<UserBodyRecord> findByUserIdOrderByDataRegistroDesc(UUID userId);
+    List<UserBodyRecord> findByUsuarioIdOrderByDataRegistroDesc(UUID usuarioId);
     
-    @Query("SELECT ubr FROM UserBodyRecord ubr WHERE ubr.user.id = :userId ORDER BY ubr.dataRegistro DESC LIMIT 1")
-    Optional<UserBodyRecord> findLatestByUserId(UUID userId);
+    @Query("SELECT ubr FROM UserBodyRecord ubr WHERE ubr.usuario.id = :usuarioId ORDER BY ubr.dataRegistro DESC LIMIT 1")
+    Optional<UserBodyRecord> findLatestByUsuarioId(UUID usuarioId);
 }

@@ -24,8 +24,8 @@ public class UserMapper {
         return new UserResponseDTO(
             user.getId(),
             user.getEmail(),
-            user.getActive(),
-            user.getCreatedAt(),
+            user.getAtivo(),
+            user.getCriadoEm(),
             new UserResponseDTO.UserProfileDTO(
                 profile.getNome(),
                 profile.getDataNascimento(),

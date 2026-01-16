@@ -10,6 +10,7 @@ import bit3.union.vshape.user.mapper.BodyRecordMapper;
 import bit3.union.vshape.user.mapper.UserGoalMapper;
 import bit3.union.vshape.user.mapper.UserMapper;
 import bit3.union.vshape.user.repository.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,20 +37,20 @@ public class UserService {
     private final UserPreferencesRepository userPreferencesRepository;
     private final UserGoalRepository userGoalRepository;
     private final UserBodyRecordRepository userBodyRecordRepository;
-    private final UserLicenseRepository userLicenseRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
                        UserProfileRepository userProfileRepository,
                        UserPreferencesRepository userPreferencesRepository,
                        UserGoalRepository userGoalRepository,
                        UserBodyRecordRepository userBodyRecordRepository,
-                       UserLicenseRepository userLicenseRepository) {
+                       PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.userPreferencesRepository = userPreferencesRepository;
         this.userGoalRepository = userGoalRepository;
         this.userBodyRecordRepository = userBodyRecordRepository;
-        this.userLicenseRepository = userLicenseRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -66,8 +67,8 @@ public class UserService {
             throw new UserAlreadyExistsException(dto.email());
         }
 
-        // Criar usuário
-        User user = new User(dto.email(), dto.password());
+        // Criar usuário com senha criptografada
+        User user = new User(dto.email(), passwordEncoder.encode(dto.password()));
         user = userRepository.save(user);
 
         // Criar perfil
@@ -83,10 +84,6 @@ public class UserService {
         // Criar preferências padrão
         UserPreferences preferences = new UserPreferences(user);
         userPreferencesRepository.save(preferences);
-
-        // Criar licença FREE
-        UserLicense license = new UserLicense(user, LicenseType.FREE);
-        userLicenseRepository.save(license);
 
         return UserMapper.toResponseDTO(user, profile);
     }
@@ -125,7 +122,7 @@ public class UserService {
             .orElseThrow(() -> new UserGoalNotFoundException(goalId));
 
         // Verificar se já existe objetivo ativo para o usuário
-        userGoalRepository.findByUserIdAndAtivoTrue(goal.getUser().getId())
+        userGoalRepository.findByUsuarioIdAndAtivoTrue(goal.getUsuario().getId())
             .ifPresent(activeGoal -> {
                 if (!activeGoal.getId().equals(goalId)) {
                     throw new ActiveGoalAlreadyExistsException();
@@ -133,7 +130,7 @@ public class UserService {
             });
 
         // Desativar todos os objetivos do usuário
-        List<UserGoal> userGoals = userGoalRepository.findByUserId(goal.getUser().getId());
+        List<UserGoal> userGoals = userGoalRepository.findByUsuarioId(goal.getUsuario().getId());
         userGoals.forEach(g -> g.setAtivo(false));
         userGoalRepository.saveAll(userGoals);
 
@@ -182,7 +179,7 @@ public class UserService {
             throw new UserNotFoundException(userId);
         }
 
-        return userBodyRecordRepository.findLatestByUserId(userId)
+        return userBodyRecordRepository.findLatestByUsuarioId(userId)
             .map(BodyRecordMapper::toResponseDTO)
             .orElse(null);
     }
@@ -200,7 +197,7 @@ public class UserService {
             throw new UserNotFoundException(userId);
         }
 
-        return userBodyRecordRepository.findByUserIdOrderByDataRegistroDesc(userId)
+        return userBodyRecordRepository.findByUsuarioIdOrderByDataRegistroDesc(userId)
             .stream()
             .map(BodyRecordMapper::toResponseDTO)
             .toList();
@@ -218,7 +215,7 @@ public class UserService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new UserNotFoundException(userId));
 
-        UserProfile profile = userProfileRepository.findByUserId(userId)
+        UserProfile profile = userProfileRepository.findByUsuarioId(userId)
             .orElseThrow(() -> new RuntimeException("Perfil não encontrado para o usuário"));
 
         return UserMapper.toResponseDTO(user, profile);
@@ -237,7 +234,7 @@ public class UserService {
             throw new UserNotFoundException(userId);
         }
 
-        return userGoalRepository.findByUserId(userId)
+        return userGoalRepository.findByUsuarioId(userId)
             .stream()
             .map(UserGoalMapper::toResponseDTO)
             .toList();
@@ -256,7 +253,7 @@ public class UserService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new UserNotFoundException(userId));
 
-        UserProfile profile = userProfileRepository.findByUserId(userId)
+        UserProfile profile = userProfileRepository.findByUsuarioId(userId)
             .orElseThrow(() -> new RuntimeException("Perfil não encontrado para o usuário"));
 
         // Atualizar campos do perfil
@@ -288,10 +285,11 @@ public class UserService {
      */
     @Transactional
     public void updateUserPreferences(UUID userId, UpdateUserPreferencesDTO dto) {
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new UserNotFoundException(userId));
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
 
-        UserPreferences preferences = userPreferencesRepository.findByUserId(userId)
+        UserPreferences preferences = userPreferencesRepository.findByUsuarioId(userId)
             .orElseThrow(() -> new RuntimeException("Preferências não encontradas para o usuário"));
 
         // Atualizar preferências
@@ -323,7 +321,7 @@ public class UserService {
             throw new UserNotFoundException(userId);
         }
 
-        return userGoalRepository.findByUserIdAndAtivoTrue(userId)
+        return userGoalRepository.findByUsuarioIdAndAtivoTrue(userId)
             .map(UserGoalMapper::toResponseDTO)
             .orElse(null);
     }
@@ -341,50 +339,14 @@ public class UserService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new UserNotFoundException(userId));
 
-        UserProfile profile = userProfileRepository.findByUserId(userId)
+        UserProfile profile = userProfileRepository.findByUsuarioId(userId)
             .orElseThrow(() -> new RuntimeException("Perfil não encontrado para o usuário"));
 
-        UserPreferences preferences = userPreferencesRepository.findByUserId(userId)
+        UserPreferences preferences = userPreferencesRepository.findByUsuarioId(userId)
             .orElseThrow(() -> new RuntimeException("Preferências não encontradas para o usuário"));
 
-        // Buscar objetivo ativo (pode não existir)
-        UserDashboardDTO.ActiveGoalInfo activeGoalInfo = userGoalRepository.findByUserIdAndAtivoTrue(userId)
-            .map(goal -> new UserDashboardDTO.ActiveGoalInfo(
-                goal.getId(),
-                goal.getTipo().name(),
-                goal.getDescricao()
-            ))
-            .orElse(null);
-
-        // Buscar último registro corporal (pode não existir)
-        UserDashboardDTO.LatestBodyRecordInfo latestBodyRecordInfo = userBodyRecordRepository.findLatestByUserId(userId)
-            .map(record -> new UserDashboardDTO.LatestBodyRecordInfo(
-                record.getId(),
-                record.getPesoKg() != null ? record.getPesoKg().toString() : null,
-                record.getCinturaCm() != null ? record.getCinturaCm().toString() : null,
-                record.getQuadrilCm() != null ? record.getQuadrilCm().toString() : null,
-                record.getPeitoCm() != null ? record.getPeitoCm().toString() : null,
-                record.getBracoCm() != null ? record.getBracoCm().toString() : null,
-                record.getPernaCm() != null ? record.getPernaCm().toString() : null,
-                record.getDataRegistro().toString()
-            ))
-            .orElse(null);
-
-        return new UserDashboardDTO(
-            user.getId(),
-            user.getEmail(),
-            new UserDashboardDTO.ProfileInfo(
-                profile.getNome(),
-                profile.getDataNascimento(),
-                profile.getSexoBiologico(),
-                profile.getAlturaCm()
-            ),
-            new UserDashboardDTO.PreferencesInfo(
-                preferences.getNotificacoesAtivas(),
-                preferences.getHorarioTreino()
-            ),
-            activeGoalInfo,
-            latestBodyRecordInfo
-        );
+        UserGoal activeGoal = userGoalRepository.findByUsuarioIdAndAtivoTrue(userId).orElse(null);
+        UserBodyRecord latestBodyRecord = userBodyRecordRepository.findLatestByUsuarioId(userId).orElse(null);
+        return bit3.union.vshape.user.mapper.DashboardMapper.toDTO(user, profile, preferences, activeGoal, latestBodyRecord);
     }
 }

@@ -2,11 +2,24 @@ package bit3.union.vshape.user.domain;
 
 import bit3.union.vshape.shared.enums.SexoBiologico;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
+/**
+ * Entidade que representa o perfil pessoal do usuário.
+ * Contém informações demográficas e físicas.
+ */
 @Entity
 @Table(name = "user_profiles")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserProfile {
 
     @Id
@@ -15,7 +28,7 @@ public class UserProfile {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
+    private User usuario;
 
     @Column(nullable = false)
     private String nome;
@@ -30,63 +43,14 @@ public class UserProfile {
     @Column(nullable = false)
     private Integer alturaCm;
 
-    public UserProfile() {
-    }
-
-    public UserProfile(User user, String nome, LocalDate dataNascimento, SexoBiologico sexoBiologico, Integer alturaCm) {
-        this.user = user;
+    /**
+     * Construtor para criação de novo perfil.
+     */
+    public UserProfile(User usuario, String nome, LocalDate dataNascimento, SexoBiologico sexoBiologico, Integer alturaCm) {
+        this.usuario = usuario;
         this.nome = nome;
         this.dataNascimento = dataNascimento;
         this.sexoBiologico = sexoBiologico;
-        this.alturaCm = alturaCm;
-    }
-
-    // Getters and Setters
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public LocalDate getDataNascimento() {
-        return dataNascimento;
-    }
-
-    public void setDataNascimento(LocalDate dataNascimento) {
-        this.dataNascimento = dataNascimento;
-    }
-
-    public SexoBiologico getSexoBiologico() {
-        return sexoBiologico;
-    }
-
-    public void setSexoBiologico(SexoBiologico sexoBiologico) {
-        this.sexoBiologico = sexoBiologico;
-    }
-
-    public Integer getAlturaCm() {
-        return alturaCm;
-    }
-
-    public void setAlturaCm(Integer alturaCm) {
         this.alturaCm = alturaCm;
     }
 }

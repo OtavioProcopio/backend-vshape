@@ -10,5 +10,5 @@ import java.util.UUID;
 @Repository
 public interface UserPreferencesRepository extends JpaRepository<UserPreferences, UUID> {
     
-    Optional<UserPreferences> findByUserId(UUID userId);
+    Optional<UserPreferences> findByUsuarioId(UUID usuarioId);
 }
