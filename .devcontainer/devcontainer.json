@@ -1,0 +1,37 @@
+{
+	"name": "vshape Dev Environment",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+	"features": {
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+			"version": "latest",
+			"enableNonRootDocker": "true"
+		},
+		"ghcr.io/devcontainers/features/common-utils:2": {
+			"configureZshAsDefaultShell": "true"
+		}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"vscjava.vscode-java-pack",
+				"vmware.vscode-spring-boot-dashboard",
+				"vscjava.vscode-spring-boot-extension-pack",
+				"vscjava.vscode-maven",
+				"vscjava.vscode-java-debug",
+				"vscjava.vscode-java-test",
+				"ms-azuretools.vscode-docker",
+				"redhat.vscode-xml",
+				"humao.rest-client"
+			],
+			"settings": {
+				"java.configuration.updateBuildConfiguration": "interactive",
+				"java.server.launchMode": "Standard"
+			}
+		}
+	},
+	"postCreateCommand": "mvn install -DskipTests",
+	"remoteUser": "vscode"
+}

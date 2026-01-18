@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    volumes:
+      - ..:/workspace:cached
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+    networks:
+      - vshape-network
+
+    depends_on:
+      - db
+
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=vshape
+      - DB_USER=vshape_user
+      - DB_PASSWORD=vshape_pass
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/vshape
+      - SPRING_DATASOURCE_USERNAME=vshape_user
+      - SPRING_DATASOURCE_PASSWORD=vshape_pass
+      - SPRING_PROFILES_ACTIVE=dev
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_BASE_URL=${GEMINI_BASE_URL}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+
+  db:
+    image: postgres:16
+    container_name: vshape-db-dev
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=vshape
+      - POSTGRES_USER=vshape_user
+      - POSTGRES_PASSWORD=vshape_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - vshape-postgres-dev:/var/lib/postgresql/data
+    networks:
+      - vshape-network
+
+volumes:
+  vshape-postgres-dev:
+
+networks:
+  vshape-network:
+    driver: bridge

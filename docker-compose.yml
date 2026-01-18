@@ -4,6 +4,7 @@ services:
   db:
     image: postgres:16
     container_name: vshape-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -24,6 +25,7 @@ services:
       - .env
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
 
 volumes:
   postgres_data:

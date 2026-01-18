@@ -19,7 +19,7 @@ import java.util.UUID;
 public class PagSeguroClient {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PagSeguroClient.class);
-
+    
     private final WebClient webClient;
     private final String apiKey;
     private final String baseUrl;

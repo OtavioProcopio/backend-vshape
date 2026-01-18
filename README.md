@@ -1,53 +1,63 @@
-# VShape
+# Vshape API
 
-Aplicação Spring Boot para gerenciamento de fitness, nutrição e assinaturas premium.
+![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=java)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-brightgreen?style=flat-square&logo=springboot)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue?style=flat-square&logo=postgresql)
+![Docker](https://img.shields.io/badge/Docker-24-blue?style=flat-square&logo=docker)
+![AI](https://img.shields.io/badge/AI-Google_Gemini-purple?style=flat-square)
 
 ## Sobre
+Ecossistema backend de alta performance para saúde preditiva e fitness, utilizando IA Generativa para personalização extrema de treinos e dietas.
 
-VShape é uma API REST para plataforma de fitness que permite:
-- Gerenciamento de usuários e perfis
-- Criação e acompanhamento de treinos
-- Planejamento de dietas e refeições
-- Sistema de assinaturas com integração PagSeguro
-- Assistente IA para recomendações
+## Features Principais
+- **Assinaturas Premium:** Controle de acesso via Spring AOP e integração com PagSeguro.
+- **Relatórios de IA:** Geração de dicas diárias e relatórios semanais via Google Gemini.
+- **Gestão de Treinos:** Catálogo de exercícios e registro de sessões executadas.
+- **Gestão de Dietas:** Planejamento de refeições e registro de adesão.
+- **Dashboard do Usuário:** Visão consolidada de progresso e métricas corporais.
 
 ## Tecnologias
+- **Linguagem:** Java 21 (LTS)
+- **Framework:** Spring Boot 3.5 (Web, Data JPA, Security, AOP, Validation)
+- **Banco de Dados:** PostgreSQL (Produção), H2 (Testes)
+- **Segurança:** Autenticação Stateless via JWT (jjwt)
+- **IA:** Integração reativa com Google Gemini API via WebClient
+- **Qualidade:** JaCoCo para cobertura de testes unitários
 
-- Java 21
-- Spring Boot 3.2
-- PostgreSQL
-- JWT Authentication
-- Docker
-- Maven
+## Pré-requisitos
+- Java JDK 21
+- Docker e Docker Compose
+- Maven 3.9+
 
-## Como executar
+## Como Executar
 
-### Configuração
-1. Configure o banco PostgreSQL
-2. Edite `application.properties` com suas credenciais
-
-### Com Docker
+### 1. Clonar o repositório
 ```bash
-docker-compose up
+git clone <repository-url>
+cd vshape
 ```
 
-## Estrutura
+### 2. Configurar Variáveis (Opcional)
+Edite o arquivo `src/main/resources/application.properties` para configurar sua `GEMINI_API_KEY` caso queira utilizar as funções de IA.
 
+### 3. Rodar via Docker (Recomendado)
+```bash
+docker-compose up -d
 ```
-src/main/java/bit3/union/vshape/
-├── VshapeApplication.java
-├── auth/          # Autenticação JWT
-├── user/          # Gestão de usuários
-├── workout/       # Sistema de treinos
-├── diet/          # Sistema de dietas
-├── subscription/  # Assinaturas premium
-├── ai/            # Assistente IA
-└── shared/        # Utilitários
+A API estará disponível em `http://localhost:8080`.
+
+### 4. Rodar via Maven
+```bash
+./mvnw clean install
+./mvnw spring-boot:run
 ```
 
-## API Endpoints
+## Endpoints e Documentação
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+- **Health Check:** `GET /api/health`
+- **Auth:** `POST /api/auth/login`
+- **Relatório IA:** `POST /api/ai/reports/daily` (Requer Premium)
 
-## Swagger
 
 Documentação da API disponível em `/swagger-ui.html` quando a aplicação estiver rodando.
 
